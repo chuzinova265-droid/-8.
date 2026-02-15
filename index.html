@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>🚀 Космическая таблица на 8</title>
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #0b0f3a 0%, #030514 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Фоновые мерцающие звёзды (медленно плывут) */
+        .floating-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .floating-stars i {
+            position: absolute;
+            color: rgba(255, 255, 200, 0.5);
+            font-size: 8px;
+            animation: floatAround 15s linear infinite;
+        }
+        @keyframes floatAround {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { transform: translate(calc(100vw * 0.2 - 50px), calc(100vh * 0.2 - 50px)) rotate(360deg); opacity: 0.2; }
+        }
+
+        /* Контейнер игры (поверх фона) */
+        .game-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(10, 20, 40, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 60px 60px 30px 30px;
+            padding: 20px 20px 30px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.7), 0 0 0 2px #4f7db3 inset, 0 0 20px #6a8fb1;
+            border: 2px solid #a0c4e2;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Счётчик и заголовок */
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0e1a2b;
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            border: 2px solid #7fa9c9;
+            color: #f0f9ff;
+            font-size: 1.5rem;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: relative;
+            z-index: 6;
+        }
+        .score-box {
+            background: #263b55;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-weight: bold;
+            box-shadow: inset 0 -3px 0 #102030;
+            font-size: 1.7rem;
+            letter-spacing: 1px;
+        }
+        .score-box i {
+            color: #ffd966;
+            margin-right: 10px;
+        }
+        .title-icon {
+            display: flex;
+            gap: 20px;
+        }
+        .title-icon i {
+            font-size: 2.2rem;
+            color: #f1c40f;
+            filter: drop-shadow(0 0 5px gold);
+        }
+
+        /* Карточка-планета */
+        .card-container {
+            background: linear-gradient(145deg, #2b3d5e, #162b44);
+            border-radius: 80px 80px 40px 40px;
+            padding: 30px 20px 40px;
+            border: 4px solid #7cb0d9;
+            box-shadow: 0 20px 0 #0e1f30, 0 30px 40px rgba(0,0,0,0.6);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Множество пульсирующих звёзд внутри карточки */
+        .card-stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .card-stars i {
+            position: absolute;
+            color: rgba(255, 255, 180, 0.35);
+            font-size: 22px;
+            animation: pulseGlow 3s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { opacity: 0.15; transform: scale(0.8); text-shadow: 0 0 2px gold; }
+            100% { opacity: 0.7; transform: scale(1.3); text-shadow: 0 0 15px #ffd966; }
+        }
+
+        .question-box {
+            text-align: center;
+            font-size: 5rem;
+            font-weight: 900;
+            color: #003153;
+            background: #d2e9ff;
+            padding: 30px 20px;
+            border-radius: 60px;
+            display: inline-block;
+            width: 100%;
+            box-shadow: inset 0 -8px 0 #7f9fb5, 0 15px 0 #091e30;
+            letter-spacing: 4px;
+            word-break: break-word;
+            position: relative;
+            z-index: 5;
+        }
+        .question-box span {
+            display: inline-block;
+        }
+        .answer-slot {
+            min-width: 100px;
+            display: inline-block;
+            text-align: center;
+            background: #eef7ff;
+            border-radius: 30px;
+            padding: 0 20px;
+            margin: 0 5px;
+            box-shadow: inset 0 -3px 0 #8aa9c7;
+        }
+        .answer-slot.correct {
+            background: #27ae60;
+            color: white !important;
+            transform: scale(1.2);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px #2ecc71;
+        }
+
+        /* Кнопки ответов */
+        .options-area {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 40px 0 20px;
+            position: relative;
+            z-index: 5;
+        }
+        .option-btn {
+            background: #add8e6;
+            border: none;
+            padding: 20px 30px;
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00264d;
+            border-radius: 70px;
+            min-width: 160px;
+            box-shadow: 0 12px 0 #4f6f8f, 0 15px 20px black;
+            cursor: pointer;
+            transition: all 0.07s ease;
+            border: 3px solid #e5f2ff;
+            animation: float 2s infinite alternate;
+            flex: 0 1 auto;
+        }
+        @keyframes float {
+            from { transform: translateY(0); }
+            to { transform: translateY(-6px); }
+        }
+        .option-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #4f6f8f, 0 10px 15px black;
+        }
+        .option-btn:disabled {
+            opacity: 0.9;
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #4f6f8f;
+            animation: none;
+            cursor: not-allowed;
+        }
+        .option-btn.wrong-attempt {
+            background: #e74c3c !important;
+            color: white;
+            border-color: #ffb6b6;
+        }
+        .option-btn.show-correct {
+            background: #2ecc71 !important;
+            color: white;
+            border-color: #f1c40f;
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #2ecc71;
+        }
+
+        /* Сообщения и кнопка далее */
+        .feedback-message {
+            font-size: 2.5rem;
+            text-align: center;
+            padding: 15px;
+            color: #fcf4d9;
+            text-shadow: 3px 3px 0 #1b4f8b;
+            min-height: 90px;
+            font-weight: bold;
+            position: relative;
+            z-index: 5;
+        }
+        .next-btn {
+            background: #f5b042;
+            border: none;
+            font-size: 2.6rem;
+            font-weight: bold;
+            color: #001d3d;
+            padding: 18px 40px;
+            border-radius: 60px;
+            box-shadow: 0 12px 0 #9e6d2b, 0 10px 30px black;
+            margin: 20px auto 10px;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: inline-block;
+            border: 3px solid #ffe28b;
+            position: relative;
+            z-index: 5;
+        }
+        .next-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #9e6d2b;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Нижний девиз — столбиком */
+        .footer-slogan {
+            text-align: center;
+            font-size: 2rem;
+            color: #fbe4a0;
+            text-shadow: 2px 2px 0 #022b49;
+            background: #10263b;
+            padding: 20px;
+            border-radius: 60px;
+            border: 2px dashed #aad0f5;
+            margin-top: 20px;
+            line-height: 1.8;
+            position: relative;
+            z-index: 5;
+        }
+        .footer-slogan i {
+            margin: 0 10px;
+            color: #f7d44b;
+        }
+
+        /* Экран результатов (финал) — теперь с очень высоким z-index */
+        .result-screen {
+            background: #0d2138e0;
+            backdrop-filter: blur(8px);
+            border-radius: 80px;
+            padding: 40px 20px;
+            text-align: center;
+            border: 5px solid #ffd966;
+            position: relative;
+            z-index: 100;  /* значительно выше, чем у звёзд */
+            margin: 20px 0;
+        }
+
+        /* Звёзды в финале — теперь с минимальным z-index, чтобы быть строго позади */
+        .result-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;    /* очень низко, под всеми основными блоками */
+            overflow: hidden;
+        }
+        .result-star {
+            position: absolute;
+            color: gold;
+            font-size: 20px;
+            animation: fly 5s linear infinite;
+        }
+        @keyframes fly {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(100vw - 50px), calc(100vh - 50px)) rotate(720deg); opacity: 0; }
+        }
+
+        .result-message {
+            font-size: 2.4rem;
+            color: #fff9e3;
+            margin: 30px 0;
+            line-height: 1.5;
+            font-weight: bold;
+        }
+        .restart-btn {
+            background: #44c0e4;
+            border: none;
+            font-size: 2.5rem;
+            padding: 15px 50px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #001b36;
+            box-shadow: 0 10px 0 #136b8f;
+            cursor: pointer;
+            margin: 20px auto;
+            border: 3px solid white;
+        }
+
+        /* Адаптивность (без изменений) */
+        @media (max-width: 1024px) {
+            .question-box { font-size: 4rem; }
+            .option-btn { font-size: 2.5rem; min-width: 140px; padding: 15px 20px; }
+        }
+        @media (max-width: 768px) {
+            .game-wrapper { padding: 15px; }
+            .header-stats { font-size: 1.2rem; }
+            .score-box { font-size: 1.5rem; padding: 5px 15px; }
+            .question-box { font-size: 3rem; }
+            .option-btn { font-size: 2rem; min-width: 120px; padding: 15px 10px; }
+            .next-btn { font-size: 2rem; }
+            .footer-slogan { font-size: 1.5rem; }
+        }
+        @media (max-width: 480px) {
+            .question-box { font-size: 2.2rem; }
+            .option-btn { font-size: 1.6rem; min-width: 90px; padding: 12px 5px; }
+            .options-area { gap: 10px; }
+            .feedback-message { font-size: 1.8rem; }
+            .next-btn { font-size: 1.8rem; padding: 12px 25px; }
+        }
+        @media (max-width: 360px) {
+            .question-box { font-size: 1.9rem; }
+            .option-btn { font-size: 1.4rem; min-width: 70px; }
+        }
+        @media (orientation: landscape) and (max-height: 600px) {
+            .card-container { padding: 15px; }
+            .option-btn { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+<!-- Плавающие фоновые звезды (медленно движутся) -->
+<div class="floating-stars" id="floatingStars"></div>
+
+<div class="game-wrapper" id="gameWrapper">
+    <!-- Шапка со счётчиком -->
+    <div class="header-stats">
+        <div class="score-box"><i class="fas fa-star"></i> <span id="scoreDisplay">0</span>/41</div>
+        <div class="title-icon">
+            <i class="fas fa-rocket"></i>
+            <i class="fas fa-saturn"></i>
+            <i class="fas fa-robot"></i>
+        </div>
+    </div>
+
+    <!-- Игровой экран (карточки) -->
+    <div id="gameScreen">
+        <div class="card-container">
+            <!-- Множество пульсирующих звёзд внутри карточки -->
+            <div class="card-stars" id="cardStars"></div>
+            <div class="question-box" id="questionBox"></div>
+            <div class="options-area" id="optionsContainer"></div>
+            <div class="feedback-message" id="feedbackMessage"></div>
+            <div style="text-align: center;">
+                <button class="next-btn hidden" id="nextBtn">🚀 Следующий пример ➡️</button>
+            </div>
+        </div>
+        <!-- Девиз столбиком (стихи) -->
+        <div class="footer-slogan">
+            <i class="fas fa-meteor"></i> Делим на 8 и умножаем,<br>
+            К новым звёздам улетаем! <i class="fas fa-meteor"></i>
+        </div>
+    </div>
+
+    <!-- Экран результата -->
+    <div id="resultScreen" class="result-screen hidden">
+        <!-- Шлем астронавта и ракета вместо короны -->
+        <h2 style="font-size: 3rem; color: #ffd966;">
+            <i class="fas fa-user-astronaut"></i> Твой результат <i class="fas fa-rocket"></i>
+        </h2>
+        <div class="result-message" id="resultMessage"></div>
+        <button class="restart-btn" id="restartBtn"><i class="fas fa-redo-alt"></i> Начать заново</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- Данные карточек (41 шт) ----------
+    const cards = [
+        // Умножение 21 карточка
+        { q: '0 × 8 = ?', correct: 0, options: [0, 8, 10] },
+        { q: '1 × 8 = ?', correct: 8, options: [8, 1, 18] },
+        { q: '2 × 8 = ?', correct: 16, options: [16, 10, 12] },
+        { q: '3 × 8 = ?', correct: 24, options: [24, 21, 25] },
+        { q: '4 × 8 = ?', correct: 32, options: [32, 28, 22] },
+        { q: '5 × 8 = ?', correct: 40, options: [40, 45, 30] },
+        { q: '6 × 8 = ?', correct: 48, options: [48, 40, 58] },
+        { q: '7 × 8 = ?', correct: 56, options: [56, 45, 54] },
+        { q: '8 × 8 = ?', correct: 64, options: [64, 62, 74] },
+        { q: '9 × 8 = ?', correct: 72, options: [72, 73, 62] },
+        { q: '10 × 8 = ?', correct: 80, options: [80, 8, 10] },
+        { q: '8 × 0 = ?', correct: 0, options: [0, 80, 8] },
+        { q: '8 × 1 = ?', correct: 8, options: [8, 1, 81] },
+        { q: '8 × 2 = ?', correct: 16, options: [16, 15, 18] },
+        { q: '8 × 3 = ?', correct: 24, options: [24, 20, 27] },
+        { q: '8 × 4 = ?', correct: 32, options: [32, 30, 34] },
+        { q: '8 × 5 = ?', correct: 40, options: [40, 35, 45] },
+        { q: '8 × 6 = ?', correct: 48, options: [48, 38, 28] },
+        { q: '8 × 7 = ?', correct: 56, options: [56, 66, 46] },
+        { q: '8 × 9 = ?', correct: 72, options: [72, 52, 62] },
+        { q: '8 × 10 = ?', correct: 80, options: [80, 18, 8] },
+        // Деление 20 карточек
+        { q: '0 : 8 = ?', correct: 0, options: [0, 8, 80] },
+        { q: '8 : 1 = ?', correct: 8, options: [8, 1, 9] },
+        { q: '16 : 8 = ?', correct: 2, options: [2, 4, 3] },
+        { q: '24 : 8 = ?', correct: 3, options: [3, 4, 7] },
+        { q: '32 : 8 = ?', correct: 4, options: [4, 5, 6] },
+        { q: '40 : 8 = ?', correct: 5, options: [5, 6, 8] },
+        { q: '48 : 8 = ?', correct: 6, options: [6, 7, 8] },
+        { q: '56 : 8 = ?', correct: 7, options: [7, 6, 9] },
+        { q: '64 : 8 = ?', correct: 8, options: [8, 9, 7] },
+        { q: '72 : 8 = ?', correct: 9, options: [9, 7, 8] },
+        { q: '80 : 8 = ?', correct: 10, options: [10, 0, 8] },
+        { q: '8 : 8 = ?', correct: 1, options: [1, 0, 11] },
+        { q: '16 : 2 = ?', correct: 8, options: [8, 5, 7] },
+        { q: '24 : 3 = ?', correct: 8, options: [8, 9, 5] },
+        { q: '32 : 4 = ?', correct: 8, options: [8, 7, 9] },
+        { q: '40 : 5 = ?', correct: 8, options: [8, 5, 6] },
+        { q: '48 : 6 = ?', correct: 8, options: [8, 9, 5] },
+        { q: '56 : 7 = ?', correct: 8, options: [8, 9, 6] },
+        { q: '72 : 9 = ?', correct: 8, options: [8, 7, 9] },
+        { q: '80 : 10 = ?', correct: 8, options: [8, 0, 80] }
+    ];
+
+    // Перемешивание + исключаем подряд идущие 16:2 и 16:8
+    function smartShuffle(arr) {
+        let newArr = [...arr];
+        for (let i = newArr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+        for (let i = 0; i < newArr.length - 1; i++) {
+            const q1 = newArr[i].q;
+            const q2 = newArr[i+1].q;
+            if ((q1.includes('16 : 2') && q2.includes('16 : 8')) || (q1.includes('16 : 8') && q2.includes('16 : 2'))) {
+                for (let k = i+2; k < newArr.length; k++) {
+                    if (!newArr[k].q.includes('16 : 2') && !newArr[k].q.includes('16 : 8')) {
+                        [newArr[i+1], newArr[k]] = [newArr[k], newArr[i+1]];
+                        break;
+                    }
+                }
+            }
+        }
+        return newArr;
+    }
+
+    let shuffledCards = smartShuffle([...cards]);
+
+    // Состояние игры
+    let currentIndex = 0;
+    let score = 0;
+    let attempts = 0;
+    let questionActive = true;
+    let correctValue = null;
+    let nextBtn = document.getElementById('nextBtn');
+    let feedbackDiv = document.getElementById('feedbackMessage');
+    let optionsDiv = document.getElementById('optionsContainer');
+    let questionBox = document.getElementById('questionBox');
+    let scoreSpan = document.getElementById('scoreDisplay');
+    let gameScreen = document.getElementById('gameScreen');
+    let resultScreen = document.getElementById('resultScreen');
+    let restartBtn = document.getElementById('restartBtn');
+
+    // Фоновые звезды (floatingStars) — 60 штук
+    function initFloatingStars() {
+        let container = document.getElementById('floatingStars');
+        for (let i=0; i<60; i++) {
+            let star = document.createElement('i');
+            star.className = 'fas fa-star';
+            star.style.left = Math.random()*100 + '%';
+            star.style.top = Math.random()*100 + '%';
+            star.style.fontSize = (Math.random()*25 + 5) + 'px';
+            star.style.animationDuration = (Math.random()*20 + 10) + 's';
+            star.style.animationDelay = Math.random()*5 + 's';
+            star.style.color = `rgba(255,255,200,${Math.random()*0.5+0.2})`;
+            container.appendChild(star);
+        }
+    }
+    initFloatingStars();
+
+    // Генерация множества пульсирующих звезд внутри карточки
+    function initCardStars() {
+        let cardStars = document.getElementById('cardStars');
+        cardStars.innerHTML = '';
+        for (let i=0; i<35; i++) {
+            let star = document.createElement('i');
+            star.className = 'fas fa-star';
+            star.style.left = Math.random()*90 + '%';
+            star.style.top = Math.random()*90 + '%';
+            star.style.fontSize = (Math.random()*30 + 12) + 'px';
+            star.style.animationDuration = (Math.random()*4 + 2) + 's';
+            star.style.color = `rgba(255,255,150,${Math.random()*0.4+0.1})`;
+            cardStars.appendChild(star);
+        }
+    }
+    initCardStars();
+
+    function updateScore() {
+        scoreSpan.textContent = score;
+    }
+
+    // Вставить верный ответ в слот и завершить вопрос
+    function fillCorrectAnswerAndFinish() {
+        let slot = document.getElementById('answerSlot');
+        if (slot) {
+            slot.textContent = correctValue;
+            slot.classList.add('correct');
+        }
+        optionsDiv.innerHTML = '';
+        questionActive = false;
+        nextBtn.classList.remove('hidden');
+    }
+
+    // Рендер карточки
+    function renderCard() {
+        if (currentIndex >= shuffledCards.length) {
+            showResults();
+            return;
+        }
+        const card = shuffledCards[currentIndex];
+        correctValue = card.correct;
+        let parts = card.q.split('=');
+        questionBox.innerHTML = `${parts[0]}= <span class="answer-slot" id="answerSlot">?</span>`;
+        
+        let optionValues = shuffleArray([...card.options]);
+        optionsDiv.innerHTML = '';
+        optionValues.forEach(val => {
+            let btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = val;
+            btn.dataset.value = val;
+            btn.addEventListener('click', optionClickHandler);
+            optionsDiv.appendChild(btn);
+        });
+
+        feedbackDiv.textContent = '';
+        nextBtn.classList.add('hidden');
+        questionActive = true;
+        attempts = 0;
+
+        let slot = document.getElementById('answerSlot');
+        if (slot) slot.classList.remove('correct');
+    }
+
+    function shuffleArray(arr) {
+        let a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // Клик по варианту
+    function optionClickHandler(e) {
+        if (!questionActive) return;
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
+
+        const selected = parseInt(btn.dataset.value);
+        const isCorrect = (selected === correctValue);
+
+        if (isCorrect) {
+            questionActive = false;
+            fillCorrectAnswerAndFinish();
+
+            if (attempts === 0) {
+                feedbackDiv.textContent = '✅ Верно! Молодец! ✅';
+                score++;
+                updateScore();
+            } else {
+                feedbackDiv.textContent = '🌟 Запомни! 🌟';
+            }
+        } else {
+            attempts++;
+            btn.disabled = true;
+            btn.classList.add('wrong-attempt');
+
+            if (attempts === 1) {
+                feedbackDiv.textContent = '🤔 Подумай! 🤔';
+            } else if (attempts === 2) {
+                fillCorrectAnswerAndFinish();
+                feedbackDiv.textContent = '🌟 Запомни! 🌟';
+            }
+        }
+    }
+
+    // Следующая карточка
+    function nextCard() {
+        if (currentIndex < shuffledCards.length - 1) {
+            currentIndex++;
+            renderCard();
+        } else {
+            showResults();
+        }
+    }
+
+    // Экран результатов (звёзды теперь гарантированно позади, z-index изменён)
+    function showResults() {
+        gameScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        const total = shuffledCards.length;
+        let motivation = '';
+        if (score >= 40) motivation = '🚀 Отлично! К открытию новых планет готов! 🪐';
+        else if (score >= 30) motivation = '✨ Хорошо! Но надо лучше знать таблицу, чтобы не потеряться в космосе! ✨';
+        else if (score >= 18) motivation = '🌍 Надо еще тренироваться, чтобы тебя взяли в отряд космонавтов! 🌍';
+        else motivation = '💫 Не ленись! Упорные тренировки приведут тебя к звёздному успеху! 💫';
+
+        document.getElementById('resultMessage').innerHTML = `
+            <div style="font-size:2rem; margin-bottom:20px;">Верных ${score} из ${total} примеров</div>
+            <div style="font-size:2.4rem;">${motivation}</div>
+        `;
+
+        // Звёздный фейерверк (z-index = 1, будут под result-screen c z-index=100)
+        let container = document.querySelector('.result-stars');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'result-stars';
+            document.body.appendChild(container);
+        } else {
+            container.innerHTML = '';
+        }
+        for (let i=0; i<80; i++) {
+            let star = document.createElement('i');
+            star.className = 'fas fa-star result-star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animation = `fly ${Math.random()*6+4}s linear infinite`;
+            star.style.fontSize = (Math.random()*35+10) + 'px';
+            star.style.color = `hsl(${Math.random()*60 + 30}, 90%, 70%)`;
+            star.style.animationDelay = Math.random()*3 + 's';
+            container.appendChild(star);
+        }
+    }
+
+    // Перезапуск
+    function restartGame() {
+        shuffledCards = smartShuffle([...cards]);
+        currentIndex = 0;
+        score = 0;
+        attempts = 0;
+        updateScore();
+        resultScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        let oldStars = document.querySelector('.result-stars');
+        if (oldStars) oldStars.remove();
+        renderCard();
+        initCardStars();
+    }
+
+    nextBtn.addEventListener('click', nextCard);
+    restartBtn.addEventListener('click', restartGame);
+
+    // Старт
+    renderCard();
+    updateScore();
+})();
+</script>
+</body>
+</html>
